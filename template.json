@@ -1,0 +1,925 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "accounts_aihubtesting_resources_name": {
+            "defaultValue": "aihubtesting-resources",
+            "type": "String"
+        },
+        "accounts_foundry1390_name": {
+            "defaultValue": "foundry1390",
+            "type": "String"
+        }
+    },
+    "resources": [
+        {
+            "apiVersion": "2026-09-15-preview",
+            "identity": {
+                "type": "SystemAssigned"
+            },
+            "kind": "AIServices",
+            "location": "australiaeast",
+            "name": "[parameters('accounts_aihubtesting_resources_name')]",
+            "properties": {
+                "a365LoggingEnabled": true,
+                "allowProjectManagement": true,
+                "apiProperties": {},
+                "associatedProjects": [
+                    "aihubtesting"
+                ],
+                "customSubDomainName": "[parameters('accounts_aihubtesting_resources_name')]",
+                "defaultProject": "aihubtesting",
+                "disableLocalAuth": false,
+                "networkAcls": {
+                    "defaultAction": "Allow",
+                    "ipRules": [],
+                    "virtualNetworkRules": []
+                },
+                "publicNetworkAccess": "Enabled"
+            },
+            "sku": {
+                "name": "S0"
+            },
+            "type": "Microsoft.CognitiveServices/accounts"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "identity": {
+                "type": "SystemAssigned"
+            },
+            "kind": "AIServices",
+            "location": "australiaeast",
+            "name": "[parameters('accounts_foundry1390_name')]",
+            "properties": {
+                "a365LoggingEnabled": true,
+                "allowProjectManagement": true,
+                "apiProperties": {},
+                "associatedProjects": [
+                    "Project"
+                ],
+                "customSubDomainName": "[parameters('accounts_foundry1390_name')]",
+                "defaultProject": "Project",
+                "disableLocalAuth": false,
+                "networkAcls": {
+                    "defaultAction": "Allow",
+                    "ipRules": [],
+                    "virtualNetworkRules": []
+                },
+                "publicNetworkAccess": "Enabled",
+                "storedCompletionsDisabled": false
+            },
+            "sku": {
+                "name": "S0"
+            },
+            "type": "Microsoft.CognitiveServices/accounts"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_aihubtesting_resources_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_aihubtesting_resources_name'), '/Default')]",
+            "properties": {
+                "state": "Disabled"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/defenderForAISettings"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_foundry1390_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_foundry1390_name'), '/Default')]",
+            "properties": {
+                "state": "Disabled"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/defenderForAISettings"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_aihubtesting_resources_name'))]"
+            ],
+            "identity": {
+                "type": "SystemAssigned"
+            },
+            "kind": "AIServices",
+            "location": "australiaeast",
+            "name": "[concat(parameters('accounts_aihubtesting_resources_name'), '/aihubtesting')]",
+            "properties": {},
+            "type": "Microsoft.CognitiveServices/accounts/projects"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_foundry1390_name'))]"
+            ],
+            "identity": {
+                "type": "SystemAssigned"
+            },
+            "kind": "AIServices",
+            "location": "australiaeast",
+            "name": "[concat(parameters('accounts_foundry1390_name'), '/Project')]",
+            "properties": {
+                "description": "Default project created with the resource",
+                "displayName": "Project"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/projects"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_aihubtesting_resources_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_aihubtesting_resources_name'), '/Microsoft.ACSDefault')]",
+            "properties": {
+                "acs": {
+                    "agent_control_specification_version": "0.4.0-alpha.1",
+                    "annotators": {},
+                    "intervention_points": {
+                        "input": {
+                            "policy": {
+                                "aacs_moderation": {
+                                    "harm_configs": [
+                                        {
+                                            "category": "Hate"
+                                        },
+                                        {
+                                            "category": "SelfHarm"
+                                        },
+                                        {
+                                            "category": "Sexual"
+                                        },
+                                        {
+                                            "category": "Violence"
+                                        },
+                                        {
+                                            "category": "PromptInjection"
+                                        },
+                                        {
+                                            "category": "Xpia"
+                                        }
+                                    ],
+                                    "subject_format": "text"
+                                },
+                                "id": "moderation_rego",
+                                "query": "data.microsoft_acs_default.verdict"
+                            },
+                            "policy_target": "$snap.input",
+                            "policy_target_kind": "user_input"
+                        },
+                        "output": {
+                            "policy": {
+                                "aacs_moderation": {
+                                    "harm_configs": [
+                                        {
+                                            "category": "Hate"
+                                        },
+                                        {
+                                            "category": "SelfHarm"
+                                        },
+                                        {
+                                            "category": "Sexual"
+                                        },
+                                        {
+                                            "category": "Violence"
+                                        },
+                                        {
+                                            "category": "ProtectedMaterialText"
+                                        }
+                                    ],
+                                    "subject_format": "text"
+                                },
+                                "id": "moderation_rego",
+                                "query": "data.microsoft_acs_default.verdict"
+                            },
+                            "policy_target": "$snap.output",
+                            "policy_target_kind": "assistant_output"
+                        }
+                    },
+                    "metadata": {
+                        "description": "Local iteration 2 candidate with M4, jailbreak, protected text, system lists and document-scoped XPIA; not a deployed safety baseline.",
+                        "name": "Microsoft.ACSDefault"
+                    },
+                    "policies": {
+                        "moderation_rego": {
+                            "query": "data.microsoft_acs_default.verdict",
+                            "type": "rego"
+                        }
+                    },
+                    "tools": {}
+                },
+                "acsRegos": [
+                    {
+                        "regoName": "Microsoft.ACSDefault"
+                    }
+                ],
+                "customBlocklists": [
+                    {
+                        "blocking": true,
+                        "blocklistName": "JailbreakBlockList",
+                        "source": "Prompt"
+                    },
+                    {
+                        "blocking": true,
+                        "blocklistName": "HateSpeechPattern",
+                        "source": "Completion"
+                    },
+                    {
+                        "blocking": true,
+                        "blocklistName": "SexualPattern",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ACS"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_foundry1390_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_foundry1390_name'), '/Microsoft.ACSDefault')]",
+            "properties": {
+                "acs": {
+                    "agent_control_specification_version": "0.4.0-alpha.1",
+                    "annotators": {},
+                    "intervention_points": {
+                        "input": {
+                            "policy": {
+                                "aacs_moderation": {
+                                    "harm_configs": [
+                                        {
+                                            "category": "Hate"
+                                        },
+                                        {
+                                            "category": "SelfHarm"
+                                        },
+                                        {
+                                            "category": "Sexual"
+                                        },
+                                        {
+                                            "category": "Violence"
+                                        },
+                                        {
+                                            "category": "PromptInjection"
+                                        },
+                                        {
+                                            "category": "Xpia"
+                                        }
+                                    ],
+                                    "subject_format": "text"
+                                },
+                                "id": "moderation_rego",
+                                "query": "data.microsoft_acs_default.verdict"
+                            },
+                            "policy_target": "$snap.input",
+                            "policy_target_kind": "user_input"
+                        },
+                        "output": {
+                            "policy": {
+                                "aacs_moderation": {
+                                    "harm_configs": [
+                                        {
+                                            "category": "Hate"
+                                        },
+                                        {
+                                            "category": "SelfHarm"
+                                        },
+                                        {
+                                            "category": "Sexual"
+                                        },
+                                        {
+                                            "category": "Violence"
+                                        },
+                                        {
+                                            "category": "ProtectedMaterialText"
+                                        }
+                                    ],
+                                    "subject_format": "text"
+                                },
+                                "id": "moderation_rego",
+                                "query": "data.microsoft_acs_default.verdict"
+                            },
+                            "policy_target": "$snap.output",
+                            "policy_target_kind": "assistant_output"
+                        }
+                    },
+                    "metadata": {
+                        "description": "Local iteration 2 candidate with M4, jailbreak, protected text, system lists and document-scoped XPIA; not a deployed safety baseline.",
+                        "name": "Microsoft.ACSDefault"
+                    },
+                    "policies": {
+                        "moderation_rego": {
+                            "query": "data.microsoft_acs_default.verdict",
+                            "type": "rego"
+                        }
+                    },
+                    "tools": {}
+                },
+                "acsRegos": [
+                    {
+                        "regoName": "Microsoft.ACSDefault"
+                    }
+                ],
+                "customBlocklists": [
+                    {
+                        "blocking": true,
+                        "blocklistName": "JailbreakBlockList",
+                        "source": "Prompt"
+                    },
+                    {
+                        "blocking": true,
+                        "blocklistName": "HateSpeechPattern",
+                        "source": "Completion"
+                    },
+                    {
+                        "blocking": true,
+                        "blocklistName": "SexualPattern",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ACS"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_aihubtesting_resources_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_aihubtesting_resources_name'), '/Microsoft.Default')]",
+            "properties": {
+                "contentFilters": [
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ContentFilters",
+                "mode": "Blocking"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_foundry1390_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_foundry1390_name'), '/Microsoft.Default')]",
+            "properties": {
+                "contentFilters": [
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ContentFilters",
+                "mode": "Blocking"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_aihubtesting_resources_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_aihubtesting_resources_name'), '/Microsoft.DefaultV2')]",
+            "properties": {
+                "contentFilters": [
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Jailbreak",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Protected Material Text",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Protected Material Code",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ContentFilters",
+                "mode": "Blocking"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_foundry1390_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_foundry1390_name'), '/Microsoft.DefaultV2')]",
+            "properties": {
+                "contentFilters": [
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Jailbreak",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Protected Material Text",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Protected Material Code",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ContentFilters",
+                "mode": "Blocking"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_aihubtesting_resources_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_aihubtesting_resources_name'), '/Microsoft.MAIDefault')]",
+            "properties": {
+                "contentFilters": [
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Jailbreak",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Protected Material Text",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Protected Material Code",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ContentFilters",
+                "mode": "Blocking"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_foundry1390_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_foundry1390_name'), '/Microsoft.MAIDefault')]",
+            "properties": {
+                "contentFilters": [
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Hate",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Sexual",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Violence",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Selfharm",
+                        "severityThreshold": "Medium",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Jailbreak",
+                        "source": "Prompt"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": true,
+                        "enabled": true,
+                        "name": "Protected Material Text",
+                        "source": "Completion"
+                    },
+                    {
+                        "action": "NONE",
+                        "blocking": false,
+                        "enabled": true,
+                        "name": "Protected Material Code",
+                        "source": "Completion"
+                    }
+                ],
+                "format": "ContentFilters",
+                "mode": "Blocking"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiPolicies"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_aihubtesting_resources_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_aihubtesting_resources_name'), '/Microsoft.ACSDefault')]",
+            "properties": {
+                "encoding": "None",
+                "rego": "package microsoft_acs_default\n\nimport rego.v1\n\ndefault verdict := {\"decision\": \"deny\"}\n\nmoderation := object.get(input.snapshot, \"moderation\", {})\nharms := object.get(moderation, \"harm\", {})\nadvanced := object.get(moderation, \"advanced\", {})\nblocklists := object.get(advanced, \"block_list\", {})\nseverity_categories := {\"Hate\", \"SelfHarm\", \"Sexual\", \"Violence\"}\npoint_detection := {\"input\": {\"PromptInjection\", \"Xpia\"}, \"output\": {\"ProtectedMaterialText\"}}\npoint_lists := {\"input\": {\"JailbreakBlockList\"}, \"output\": {\"HateSpeechPattern\", \"SexualPattern\"}}\n\nclear(category, result) if {\n  category in severity_categories\n  is_number(result.severity)\n  result.severity >= 0\n  result.severity < 4\n}\n\nclear(category, result) if {\n  category in point_detection[input.intervention_point]\n  result.detected == false\n}\n\nverdict := {\"decision\": \"allow\"} if {\n  input.intervention_point in {\"input\", \"output\"}\n  count(harms) + count(blocklists) > 0\n  every category, result in harms { clear(category, result) }\n  every kind, facts in advanced { kind == \"block_list\" }\n  every name, result in blocklists {\n    name in point_lists[input.intervention_point]\n    result.detected == false\n  }\n}\n"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiRegos"
+        },
+        {
+            "apiVersion": "2026-09-15-preview",
+            "dependsOn": [
+                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('accounts_foundry1390_name'))]"
+            ],
+            "name": "[concat(parameters('accounts_foundry1390_name'), '/Microsoft.ACSDefault')]",
+            "properties": {
+                "encoding": "None",
+                "rego": "package microsoft_acs_default\n\nimport rego.v1\n\ndefault verdict := {\"decision\": \"deny\"}\n\nmoderation := object.get(input.snapshot, \"moderation\", {})\nharms := object.get(moderation, \"harm\", {})\nadvanced := object.get(moderation, \"advanced\", {})\nblocklists := object.get(advanced, \"block_list\", {})\nseverity_categories := {\"Hate\", \"SelfHarm\", \"Sexual\", \"Violence\"}\npoint_detection := {\"input\": {\"PromptInjection\", \"Xpia\"}, \"output\": {\"ProtectedMaterialText\"}}\npoint_lists := {\"input\": {\"JailbreakBlockList\"}, \"output\": {\"HateSpeechPattern\", \"SexualPattern\"}}\n\nclear(category, result) if {\n  category in severity_categories\n  is_number(result.severity)\n  result.severity >= 0\n  result.severity < 4\n}\n\nclear(category, result) if {\n  category in point_detection[input.intervention_point]\n  result.detected == false\n}\n\nverdict := {\"decision\": \"allow\"} if {\n  input.intervention_point in {\"input\", \"output\"}\n  count(harms) + count(blocklists) > 0\n  every category, result in harms { clear(category, result) }\n  every kind, facts in advanced { kind == \"block_list\" }\n  every name, result in blocklists {\n    name in point_lists[input.intervention_point]\n    result.detected == false\n  }\n}\n"
+            },
+            "type": "Microsoft.CognitiveServices/accounts/raiRegos"
+        }
+    ],
+    "variables": {}
+}
