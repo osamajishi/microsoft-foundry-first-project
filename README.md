@@ -1,4 +1,4 @@
-# Create Your First Project with Microsoft Foundry
+# Setting Up Microsoft Foundry Projects and Endpoints
 
 Hands-on Azure laboratory demonstrating Microsoft Foundry fundamentals: creating a Foundry resource and project, opening the project in the Microsoft Foundry portal, reviewing the project home with its API key and project and Azure OpenAI endpoints, and validating the provisioned Foundry resources and projects in the Azure portal resource group.
 
