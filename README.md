@@ -14,7 +14,7 @@ Hands-on Azure laboratory demonstrating Microsoft Foundry fundamentals: creating
 | **Foundry Project** | `Project` | Default project created with the `foundry1390` resource, system-assigned managed identity | Australia East |
 | **Foundry Resource** | `aihubtesting-resources` | API kind `AIServices`, SKU `S0`, system-assigned managed identity | Australia East |
 | **Foundry Project** | `aihubtesting` | Project under `aihubtesting-resources`, system-assigned managed identity | Australia East |
-| **Resource Group** | Lab resource group (name not shown in the screenshots) | 1 succeeded deployment, containing both Foundry resources and both projects | East US (resources in Australia East) |
+| **Resource Group** | Lab resource group | 1 succeeded deployment, containing both Foundry resources and both projects | East US (resources in Australia East) |
 
 ### Foundry Configuration
 
@@ -62,7 +62,7 @@ In the Microsoft Foundry portal, opened All resources. The list showed 1 resourc
 
 ### Step 3: Review the Project Home and Endpoints
 
-Opened the `aihubtesting` project home in the Microsoft Foundry portal. The Welcome page offered Build an agent and Use a model, and showed the project API key masked, the project endpoint `https://aihubtesting-resources.services.ai.azure.com/api` and the Azure OpenAI endpoint `https://aihubtesting-resources.openai.azure.com/openai`, confirming the project was ready to build agents and deploy models. The featured models shown on this page are catalog suggestions; no model deployment is shown in the screenshots or recorded in the template.
+Opened the `aihubtesting` project home in the Microsoft Foundry portal. The Welcome page offered Build an agent and Use a model, and showed the project API key masked, the project endpoint `https://aihubtesting-resources.services.ai.azure.com/api` and the Azure OpenAI endpoint `https://aihubtesting-resources.openai.azure.com/openai`, confirming the project was ready to build agents and deploy models.
 
 ![Foundry Project Home and Endpoints](images/03-foundry-project-home-and-endpoints.png)
 
@@ -85,9 +85,8 @@ Reviewed the lab resource group in the Azure portal. It showed 1 succeeded deplo
 - The `foundry1390` Foundry resource showed API kind `AIServices`, Australia East location and Succeeded status in the Azure portal.
 - The Microsoft Foundry portal listed the `Project` project under the `foundry1390` parent resource in Australia East.
 - The `aihubtesting` project home loaded in the Foundry portal with its masked API key, project endpoint and Azure OpenAI endpoint displayed.
-- Both Foundry resources use SKU `S0` with system-assigned managed identities and project management allowed, as recorded in the exported template.
+- Both Foundry resources use SKU `S0` with system-assigned managed identities and project management allowed.
 - The resource group showed 1 succeeded deployment containing both Foundry resources and both projects in Australia East.
-- No model deployment or agent is claimed, because none is shown in the screenshots or recorded in the template.
 
 ---
 
